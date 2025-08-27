@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Cronómetro con Flask</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="flex flex-col items-center justify-center min-h-screen bg-gray-900 text-white">
+
+    <div class="bg-gray-800 shadow-2xl rounded-2xl p-10 text-center w-96">
+        <h1 class="text-2xl font-bold mb-6 text-indigo-400">⏱️ Cronómetro con Flask</h1>
+
+        <div id="cronometro"
+            class="text-5xl font-mono font-extrabold mb-6 text-green-400 animate-pulse">
+            00:00:00
+        </div>
+
+        <div class="flex justify-center gap-4 flex-wrap">
+            <button onclick="accion('/start')"
+                class="px-6 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white font-semibold transition">
+                Iniciar
+            </button>
+            <button onclick="accion('/pause')"
+                class="px-6 py-2 rounded-xl bg-yellow-500 hover:bg-yellow-600 text-white font-semibold transition">
+                Pausar
+            </button>
+            <button onclick="accion('/resume')"
+                class="px-6 py-2 rounded-xl bg-green-500 hover:bg-green-600 text-white font-semibold transition">
+                Continuar
+            </button>
+            <button onclick="accion('/reset')"
+                class="px-6 py-2 rounded-xl bg-red-500 hover:bg-red-600 text-white font-semibold transition">
+                Reiniciar
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const cronometroDisplay = document.getElementById("cronometro");
+        const startButton = document.querySelector("button[onclick=\"accion('/start')\"]");
+        const pauseButton = document.querySelector("button[onclick=\"accion('/pause')\"]");
+        const resumeButton = document.querySelector("button[onclick=\"accion('/resume')\"]");
+        const resetButton = document.querySelector("button[onclick=\"accion('/reset')\"]");
+
+        // Hace POST a los endpoints
+        async function accion(endpoint) {
+            await fetch(endpoint, {method: "POST"});
+            await actualizar(); // Update immediately after action
+        }
+
+        // Pide el tiempo actual y lo muestra
+        async function actualizar() {
+            const res = await fetch("/time");
+            const data = await res.json();
+            cronometroDisplay.innerText = data.time;
+            updateButtonStates(data.running);
+        }
+
+        function updateButtonStates(isRunning) {
+            startButton.disabled = isRunning;
+            pauseButton.disabled = !isRunning;
+            resumeButton.disabled = isRunning;
+            resetButton.disabled = false; // Reset is always available
+        }
+
+        // Actualizar cada segundo
+        setInterval(actualizar, 1000);
+
+        // Initial update when the page loads
+        actualizar();
+    </script>
+</body>
+</html>
